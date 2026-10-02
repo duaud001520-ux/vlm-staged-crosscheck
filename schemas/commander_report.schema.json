@@ -1,0 +1,212 @@
+{
+  "type": "object",
+  "properties": {
+    "view": {
+      "type": "string",
+      "enum": [
+        "aerial_top",
+        "aerial_oblique",
+        "ground",
+        "unknown"
+      ]
+    },
+    "fire_zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "zone_id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "top_left",
+              "top",
+              "top_right",
+              "left",
+              "center",
+              "right",
+              "bottom_left",
+              "bottom",
+              "bottom_right"
+            ]
+          },
+          "fire_type": {
+            "type": "string",
+            "enum": [
+              "surface",
+              "crown",
+              "spotting",
+              "unknown"
+            ]
+          },
+          "intensity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "area_share": {
+            "type": "string",
+            "enum": [
+              "under_10",
+              "10_30",
+              "30_60",
+              "over_60"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "zone_id",
+          "position",
+          "fire_type",
+          "intensity",
+          "area_share",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 6
+    },
+    "severity": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "spread": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "type": "string",
+          "enum": [
+            "up",
+            "down",
+            "left",
+            "right",
+            "all",
+            "unknown"
+          ]
+        },
+        "speed": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "moderate",
+            "slow",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "speed",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "exposures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "person",
+              "vehicle",
+              "structure",
+              "road",
+              "power_line",
+              "animal",
+              "other"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "top_left",
+              "top",
+              "top_right",
+              "left",
+              "center",
+              "right",
+              "bottom_left",
+              "bottom",
+              "bottom_right"
+            ]
+          },
+          "fire_distance": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "near",
+              "far",
+              "unknown"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "detail",
+          "count",
+          "position",
+          "fire_distance",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 8
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 5
+    }
+  },
+  "required": [
+    "view",
+    "fire_zones",
+    "severity",
+    "spread",
+    "exposures",
+    "unknowns"
+  ],
+  "additionalProperties": false
+}
