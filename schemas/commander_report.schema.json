@@ -76,6 +76,42 @@
       },
       "maxItems": 9
     },
+    "smoke": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "top_left",
+              "top",
+              "top_right",
+              "left",
+              "center",
+              "right",
+              "bottom_left",
+              "bottom",
+              "bottom_right"
+            ]
+          },
+          "maxItems": 9
+        },
+        "evidence": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "present",
+        "positions",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
     "severity": {
       "type": "object",
       "properties": {
@@ -210,6 +246,7 @@
   "required": [
     "view",
     "fire_zones",
+    "smoke",
     "severity",
     "spread",
     "exposures",

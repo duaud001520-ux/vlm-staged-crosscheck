@@ -23,6 +23,7 @@ position: 이미지를 3x3 칸으로 나눈 위치.
 fire_zones: 불이 보이는 구역마다 하나씩.
   fire_type: surface 지표화(지면, 하층 식생), crown 수관화(나무 윗부분까지 불), spotting 비화(본 화선과 떨어진 작은 불).
   area_share: 그 구역이 이미지에서 차지하는 비율(%).
+smoke: 연기가 보이면 present=true, 연기가 있는 칸을 positions에 모두 적으세요. 없으면 present=false, positions는 빈 배열.
 severity.level: 0 불 없음, 1 소규모 지표화, 2 넓은 지표화 또는 일부 수관화, 3 대규모 수관화 또는 위험 대상과 접촉.
 spread: 이미지 기준 확산 방향과 속도. 연기 흐름, 경사, 화염 기울기 같은 근거가 없으면 unknown.
 exposures: 불 주변의 사람, 차량, 건물, 도로, 전선, 동물 등. 목록에 없는 대상은 other로 쓰고 detail에 무엇인지 적으세요. 없으면 빈 배열.
@@ -45,7 +46,10 @@ def read_report(image_path, model="main", tries=3):
                              "json_schema": {"name": "commander_report", "schema": SCHEMA}})
         # 길이 초과로 잘린 출력은 버리고 다시 시도
         if resp.choices[0].finish_reason == "stop":
-            return json.loads(resp.choices[0].message.content)
+            report = json.loads(resp.choices[0].message.content)
+            # Gemma가 같은 연기 칸을 반복해서 적는 경우가 있어 중복 제거 (칸 순서는 유지)
+            report["smoke"]["positions"] = list(dict.fromkeys(report["smoke"]["positions"]))
+            return report
     raise RuntimeError("판독 출력이 계속 잘림: " + resp.choices[0].message.content[-300:])
 
 

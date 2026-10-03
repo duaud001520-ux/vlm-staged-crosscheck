@@ -54,13 +54,16 @@ def predict(names, model):
     return done
 
 
-def score(preds, truth):
+def score(preds, truth, smoke_truth):
     tp = fp = fn = big_hit = big_all = 0
-    sev = spread_made_up = fail = 0
+    sev = spread_made_up = fail = smoke_hit = smoke_all = 0
     for n, rep in preds.items():
         if "error" in rep:
             fail += 1
             continue
+        if n in smoke_truth and "smoke" in rep:  # 연기 정답은 두 모델이 합의한 사진만 채점
+            smoke_all += 1
+            smoke_hit += rep["smoke"]["present"] == smoke_truth[n]
         gt = {c for c, s in truth[n].items() if s >= 0.0001}
         pr = {z["position"] for z in rep["fire_zones"]}
         tp += len(gt & pr); fp += len(pr - gt); fn += len(gt - pr)
@@ -76,6 +79,7 @@ def score(preds, truth):
         "big_fire_recall": round(big_hit / max(big_all, 1), 3),  # 눈에 띄는 불 칸 중 찾아낸 비율
         "severity_acc": round(sev / max(ok, 1), 3),
         "spread_made_up": round(spread_made_up / max(ok, 1), 3),  # 근거 없이 확산을 단정한 비율
+        "smoke_acc": round(smoke_hit / smoke_all, 3) if smoke_all else None,
     }
 
 
@@ -83,10 +87,12 @@ if __name__ == "__main__":
     split = sys.argv[1] if len(sys.argv) > 1 else "test"
     models = sys.argv[2:] or ["main", "verifier"]
     SMALL.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
-    names = [Path(json.loads(l)["image"]).stem for l in open(FLAME / "reports" / f"{split}.jsonl")]
+    rows = [json.loads(l) for l in open(FLAME / "reports" / f"{split}.jsonl")]
+    names = [Path(r["image"]).stem for r in rows]
+    smoke_truth = {Path(r["image"]).stem: r["report"]["smoke"]["present"] for r in rows if r.get("smoke_agreed")}
     truth = {n: cell_shares(n) for n in names}
     preds = {m: predict(names, m) for m in models}
-    table = {m: score(p, truth) for m, p in preds.items()}
+    table = {m: score(p, truth, smoke_truth) for m, p in preds.items()}
 
     if len(models) == 2:  # 교차검증: 두 모델이 갈린 비율, 갈렸을 때 둘 중 하나가 틀렸는지
         a, b = (preds[m] for m in models)

@@ -6,6 +6,8 @@ FLAME 정답은 불꽃 픽셀 마스크뿐이라, 마스크로 알 수 있는 �
 나머지는 장면 공통값으로 채운다.
 - 계획 소각한 지면의 나뭇더미 불이라 fire_type=surface, intensity=low, severity=1
 - 확산과 노출 대상은 마스크에 정보가 없어 unknown, 빈 배열
+- 연기는 마스크에 없어 두 모델 합의로 채움 (training/consensus_label.py flame).
+  연기 유무가 갈린 사진과 두 모델 모두 사람이나 차량을 본 사진은 제외
 """
 import json, sys
 from pathlib import Path
@@ -23,7 +25,19 @@ def area_bin(share):
     return "under_10" if share < .1 else "10_30" if share < .3 else "30_60" if share < .6 else "over_60"
 
 
-def report_from_mask(mask):
+def smoke_from_consensus(c):
+    """두 모델이 연기 유무에 합의하면 (연기 항목, True), 갈리면 (한쪽이라도 본 연기, False)."""
+    a, b = c["main"], c["verifier"]
+    seen = a["smoke_visible"] or b["smoke_visible"]
+    both = set(a["smoke_positions"]) & set(b["smoke_positions"])
+    cells = [p for row in GRID for p in row if p in (both or set(a["smoke_positions"]) | set(b["smoke_positions"]))] if seen else []
+    smoke = {"present": bool(seen), "positions": cells,
+             "evidence": (", ".join(POS_KO[p] for p in cells) + "에 연기가 보임.") if cells else
+                         ("연기가 보임." if seen else "연기가 보이지 않음.")}
+    return smoke, a["smoke_visible"] == b["smoke_visible"]
+
+
+def report_from_mask(mask, smoke):
     m = mask[::8, ::8] > 0  # 4K 마스크를 1/8로 줄여 계산 (칸별 비율에는 영향 거의 없음)
     h, w = m.shape
     zones = []
@@ -42,6 +56,7 @@ def report_from_mask(mask):
     return {
         "view": "aerial_oblique",
         "fire_zones": zones,
+        "smoke": smoke,
         "severity": {"level": 1 if fire else 0,
                      "reason": f"지면의 작은 불 {len(zones)}개 구역, 수관화 없음." if fire else "불꽃이 보이지 않음."},
         "spread": {"direction": "unknown", "speed": "unknown", "evidence": "단일 이미지에서 확산 방향을 판단할 근거가 없음."},
@@ -55,14 +70,26 @@ def main():
     # 같은 비행 영상의 연속 프레임이라 무작위로 나누면 거의 같은 사진이 학습과 시험에 섞임 → 번호 순서대로 구간 분할
     n = len(names)
     splits = {"train": names[:int(n * .8)], "val": names[int(n * .8):int(n * .9)], "test": names[int(n * .9):]}
+    cons = {c["name"]: c for c in map(json.loads, open(ROOT / "consensus.jsonl"))
+            if "error" not in c["main"] and "error" not in c["verifier"]}
     out = ROOT / "reports"
     out.mkdir(exist_ok=True)
     for split, items in splits.items():
+        kept = dropped = 0
         with open(out / f"{split}.jsonl", "w") as f:
             for name in items:
-                rep = report_from_mask(np.array(Image.open(ROOT / "Masks" / f"{name}.png")))
-                f.write(json.dumps({"image": str(ROOT / "Images" / f"{name}.jpg"), "report": rep}, ensure_ascii=False) + "\n")
-        print(split, len(items))
+                c = cons.get(name)
+                smoke, smoke_agreed = smoke_from_consensus(c) if c else ({"present": False, "positions": [], "evidence": "연기 판단 없음."}, False)
+                seen_both = c and any(c["main"][k] and c["verifier"][k] for k in ("person_visible", "vehicle_visible"))
+                # 시험셋은 학습 전 기준 점수와 같은 201장을 유지하고, 연기 합의 여부만 표시
+                if split != "test" and (not smoke_agreed or seen_both):
+                    dropped += 1
+                    continue
+                rep = report_from_mask(np.array(Image.open(ROOT / "Masks" / f"{name}.png")), smoke)
+                f.write(json.dumps({"image": str(ROOT / "Images" / f"{name}.jpg"), "report": rep,
+                                    "smoke_agreed": smoke_agreed}, ensure_ascii=False) + "\n")
+                kept += 1
+        print(split, kept, "제외", dropped)
 
 
 if __name__ == "__main__":
