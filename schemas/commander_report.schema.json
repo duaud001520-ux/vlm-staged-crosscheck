@@ -16,7 +16,8 @@
         "type": "object",
         "properties": {
           "zone_id": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 40
           },
           "position": {
             "type": "string",
@@ -59,7 +60,8 @@
             ]
           },
           "evidence": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 200
           }
         },
         "required": [
@@ -87,7 +89,8 @@
           ]
         },
         "reason": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 200
         }
       },
       "required": [
@@ -120,7 +123,8 @@
           ]
         },
         "evidence": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 200
         }
       },
       "required": [
@@ -148,7 +152,8 @@
             ]
           },
           "detail": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 200
           },
           "count": {
             "type": "integer"
@@ -177,7 +182,8 @@
             ]
           },
           "evidence": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 200
           }
         },
         "required": [
@@ -195,7 +201,8 @@
     "unknowns": {
       "type": "array",
       "items": {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100
       },
       "maxItems": 5
     }

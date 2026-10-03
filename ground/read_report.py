@@ -1,12 +1,15 @@
 """정찰 이미지 1장을 지휘관 보고서 형식으로 판독 (관측만, 자원 권고는 recommend.py).
-사용: python ground/read_report.py 이미지경로 [출력.json]
+사용: python ground/read_report.py 이미지경로 [출력.json] [모델키]
 """
 import base64, json, sys
 from pathlib import Path
 from openai import OpenAI
 
-client = OpenAI(base_url="http://localhost:8000/v1", api_key="none")
-MODEL = "Qwen/Qwen2.5-VL-32B-Instruct-AWQ"
+# 모델키: (vLLM 주소, 모델 이름). main 은 주 분석, verifier 는 이종 검증자
+MODELS = {
+    "main": ("http://localhost:8000/v1", "Qwen/Qwen2.5-VL-32B-Instruct-AWQ"),
+    "verifier": ("http://localhost:8001/v1", "google/gemma-3-27b-it"),
+}
 SCHEMA = json.loads((Path(__file__).parent.parent / "schemas/commander_report.schema.json").read_text())
 
 PROMPT = """당신은 산불 현장 정찰 이미지를 판독해 지휘관에게 보고하는 분석관입니다.
@@ -27,11 +30,13 @@ exposures: 불 주변의 사람, 차량, 건물, 도로, 전선, 동물 등. 목
 unknowns: 이 이미지 한 장으로는 알 수 없어 추가 확인이 필요한 사항."""
 
 
-def read_report(image_path, tries=3):
+def read_report(image_path, model="main", tries=3):
+    base_url, name = MODELS[model]
+    client = OpenAI(base_url=base_url, api_key="none")
     b64 = base64.b64encode(Path(image_path).read_bytes()).decode()
     for _ in range(tries):
         resp = client.chat.completions.create(
-            model=MODEL,
+            model=name,
             messages=[{"role": "user", "content": [
                 {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b64}},
                 {"type": "text", "text": PROMPT}]}],
@@ -45,8 +50,8 @@ def read_report(image_path, tries=3):
 
 
 if __name__ == "__main__":
-    report = read_report(sys.argv[1])
+    report = read_report(sys.argv[1], sys.argv[3] if len(sys.argv) > 3 else "main")
     text = json.dumps(report, ensure_ascii=False, indent=2)
     print(text)
-    if len(sys.argv) > 2:
+    if len(sys.argv) > 2 and sys.argv[2] != "-":
         Path(sys.argv[2]).write_text(text)
