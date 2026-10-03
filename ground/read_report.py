@@ -9,6 +9,11 @@ from openai import OpenAI
 MODELS = {
     "main": ("http://localhost:8000/v1", "Qwen/Qwen2.5-VL-32B-Instruct-AWQ"),
     "verifier": ("http://localhost:8001/v1", "google/gemma-3-27b-it"),
+    # 3조건 실험용 Qwen 7B (scripts/serve_qwen7b.sh). LoRA 이름으로 부르면 학습한 모델
+    "qwen7b": ("http://localhost:8003/v1", "Qwen/Qwen2.5-VL-7B-Instruct"),
+    "qwen7b_public": ("http://localhost:8003/v1", "public"),
+    "qwen7b_sim": ("http://localhost:8003/v1", "sim"),
+    "qwen7b_both": ("http://localhost:8003/v1", "both"),
 }
 SCHEMA = json.loads((Path(__file__).parent.parent / "schemas/commander_report.schema.json").read_text())
 
