@@ -82,7 +82,9 @@ def build(name, c):
         "view": agreed(c, "view", "unknown"),
         "fire_zones": zones,
         "smoke": {"present": bool(smoke_cells), "positions": smoke_cells,
-                  "evidence": (", ".join(POS_KO[p] for p in smoke_cells) + "에 연기가 보임.") if smoke_cells else "연기가 보이지 않음."},
+                  "evidence": (", ".join(POS_KO[p] for p in smoke_cells) + "에 연기가 보임.") if smoke_cells else "연기가 보이지 않음.",
+                  # 불꽃이 안 보이는데 연기가 있으면 가려진 화점 의심 (불 구역에는 넣지 않음)
+                  "hidden_fire_suspected": bool(smoke_cells) and not zones},
         "severity": {"level": level, "reason": reason},
         "spread": {"direction": "unknown", "speed": "unknown",
                    "evidence": "단일 이미지에서 확산 방향을 판단할 근거가 없음." if zones else "불꽃이 없어 확산 판단 대상이 아님."},

@@ -68,7 +68,7 @@ args = TrainingArguments(
     per_device_train_batch_size=1, gradient_accumulation_steps=8,
     learning_rate=1e-4, lr_scheduler_type="cosine", warmup_steps=0.03, bf16=True,
     gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
-    logging_steps=20, eval_strategy="steps", eval_steps=200, save_strategy="steps", save_steps=200, save_total_limit=2,
+    logging_steps=20, eval_strategy="steps", eval_steps=200, save_strategy="steps", save_steps=200,  # 저장본을 모두 남겨 가장 좋은 지점을 고를 수 있게 함
     per_device_eval_batch_size=1, dataloader_num_workers=4, remove_unused_columns=False, report_to="none",
     ddp_find_unused_parameters=False)
 trainer = Trainer(model=model, args=args, data_collator=collate,

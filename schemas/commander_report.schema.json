@@ -103,12 +103,16 @@
         "evidence": {
           "type": "string",
           "maxLength": 200
+        },
+        "hidden_fire_suspected": {
+          "type": "boolean"
         }
       },
       "required": [
         "present",
         "positions",
-        "evidence"
+        "evidence",
+        "hidden_fire_suspected"
       ],
       "additionalProperties": false
     },

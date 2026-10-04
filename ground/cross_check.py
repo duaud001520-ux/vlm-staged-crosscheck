@@ -16,6 +16,7 @@ def facts(r):
         "view": r["view"],
         "fire_present": bool(zones),
         "smoke_present": r["smoke"]["present"],
+        "hidden_fire_suspected": r["smoke"].get("hidden_fire_suspected", False),
         "crown_fire": any(z["fire_type"] == "crown" for z in zones),
         "spotting": any(z["fire_type"] == "spotting" for z in zones),
         "severity": r["severity"]["level"],

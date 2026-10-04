@@ -56,7 +56,8 @@ def report_from_mask(mask, smoke):
     return {
         "view": "aerial_oblique",
         "fire_zones": zones,
-        "smoke": smoke,
+        # 불꽃이 안 보이는데 연기가 있으면 가려진 화점 의심
+        "smoke": smoke | {"hidden_fire_suspected": smoke["present"] and not fire},
         "severity": {"level": 1 if fire else 0,
                      "reason": f"지면의 작은 불 {len(zones)}개 구역, 수관화 없음." if fire else "불꽃이 보이지 않음."},
         "spread": {"direction": "unknown", "speed": "unknown", "evidence": "단일 이미지에서 확산 방향을 판단할 근거가 없음."},

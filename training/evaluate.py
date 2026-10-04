@@ -77,6 +77,7 @@ def score(preds, truth):
     tp = fp = fn = big_hit = big_all = 0
     sev = spread_made_up = fail = smoke_hit = smoke_all = 0
     fire_imgs = nofire_imgs = missed_fire = false_alarm = 0
+    smoke_only = smoke_only_fire = smoke_only_hidden = 0
     for n, rep in preds.items():
         if "error" in rep:
             fail += 1
@@ -90,6 +91,9 @@ def score(preds, truth):
             fire_imgs += 1; missed_fire += not pr
         else:
             nofire_imgs += 1; false_alarm += bool(pr)
+            if t["smoke"]:  # 불꽃 없이 연기만 있는 사진
+                smoke_only += 1; smoke_only_fire += bool(pr)
+                smoke_only_hidden += bool(rep.get("smoke", {}).get("hidden_fire_suspected"))
         sev += (rep["severity"]["level"] == 0) == (not t["cells"]) if t["big"] is None else rep["severity"]["level"] == (1 if t["cells"] else 0)
         spread_made_up += rep["spread"]["direction"] != "unknown" or rep["spread"]["speed"] != "unknown"
         if t["smoke"] is not None and "smoke" in rep:
@@ -103,6 +107,8 @@ def score(preds, truth):
         "big_fire_recall": r(big_hit, big_all),      # FLAME: 눈에 띄는 불 칸 중 찾아낸 비율
         "missed_fire_image": r(missed_fire, fire_imgs),   # 불 있는 사진을 통째로 "불 없음"이라 한 비율
         "false_alarm_image": r(false_alarm, nofire_imgs),  # 불 없는 사진에 불이 있다고 한 비율
+        "smoke_only_fire_claimed": r(smoke_only_fire, smoke_only),   # 연기만 있는 사진에 불 구역을 지어낸 비율 (낮을수록 좋음)
+        "smoke_only_hidden_flagged": r(smoke_only_hidden, smoke_only),  # 연기만 있는 사진에 숨은 불 의심을 표시한 비율 (높을수록 좋음)
         "severity_acc": r(sev, ok),                  # FLAME: 1 정답 / FASDD: 0인지 아닌지만
         "spread_made_up": r(spread_made_up, ok),     # 근거 없이 확산을 단정한 비율
         "smoke_acc": r(smoke_hit, smoke_all),

@@ -12,6 +12,8 @@ MODELS = {
     # 3조건 실험용 Qwen 7B (scripts/serve_qwen7b.sh). LoRA 이름으로 부르면 학습한 모델
     "qwen7b": ("http://localhost:8003/v1", "Qwen/Qwen2.5-VL-7B-Instruct"),
     "qwen7b_public": ("http://localhost:8003/v1", "public"),
+    "qwen7b_public2": ("http://localhost:8003/v1", "public2"),  # 연기 약점 보완판
+    "qwen7b_public2_best": ("http://localhost:8003/v1", "public2_best"),  # 검증 손실이 가장 낮았던 중간 저장본
     "qwen7b_sim": ("http://localhost:8003/v1", "sim"),
     "qwen7b_both": ("http://localhost:8003/v1", "both"),
 }
@@ -29,6 +31,8 @@ fire_zones: 불이 보이는 구역마다 하나씩.
   fire_type: surface 지표화(지면, 하층 식생), crown 수관화(나무 윗부분까지 불), spotting 비화(본 화선과 떨어진 작은 불).
   area_share: 그 구역이 이미지에서 차지하는 비율(%).
 smoke: 연기가 보이면 present=true, 연기가 있는 칸을 positions에 모두 적으세요. 없으면 present=false, positions는 빈 배열.
+  hidden_fire_suspected: 불꽃은 보이지 않지만 연기로 보아 가려진 화점이 의심되면 true.
+  fire_zones에는 불꽃이 눈에 보이는 곳만 적고, 연기에 가려 보이지 않는 불은 fire_zones에 넣지 마세요.
 severity.level: 0 불 없음, 1 소규모 지표화, 2 넓은 지표화 또는 일부 수관화, 3 대규모 수관화 또는 위험 대상과 접촉.
 spread: 이미지 기준 확산 방향과 속도. 연기 흐름, 경사, 화염 기울기 같은 근거가 없으면 unknown.
 exposures: 불 주변의 사람, 차량, 건물, 도로, 전선, 동물 등. 목록에 없는 대상은 other로 쓰고 detail에 무엇인지 적으세요. 없으면 빈 배열.

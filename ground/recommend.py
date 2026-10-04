@@ -37,8 +37,8 @@ def rules(obs):
     if obs["spread"]["direction"] == "unknown" or obs["unknowns"]:
         yield "more_recon", 3, "확산 방향 불명 또는 미확인 사항 있음"
     smoke = obs.get("smoke", {})
-    if smoke.get("present") and not zones:
-        yield "more_recon", 2, f"불꽃 없이 연기만 관측됨 {smoke.get('positions', [])}, 가려진 화점 확인 필요"
+    if smoke.get("hidden_fire_suspected") or (smoke.get("present") and not zones):
+        yield "more_recon", 2, f"연기 {smoke.get('positions', [])} 아래 가려진 화점 의심, 열화상 등 추가 확인 필요"
 
 
 def recommend(obs):

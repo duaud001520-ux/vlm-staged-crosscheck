@@ -8,9 +8,16 @@ import json, random, sys
 from pathlib import Path
 
 DATA = Path("/data/datasets")
-SOURCES = {"public": ["flame", "fasdd"], "sim": ["sim"], "both": ["flame", "fasdd", "sim"]}
+SOURCES = {"public": ["flame", "fasdd"], "public2": ["flame", "fasdd"], "sim": ["sim"], "both": ["flame", "fasdd", "sim"]}
 # FLAME은 1,190장으로 FASDD(1만 3천여 장)보다 훨씬 적어서 3번 반복해 비중을 맞춤
 REPEAT = {"flame": 3, "fasdd": 1, "sim": 1}
+# public2: 연기를 보고 불을 지어내는 약점 보완판. 불 없이 연기만 있는 사진을 2번 넣음
+SMOKE_ONLY_REPEAT = {"public2": 2}
+
+
+def smoke_only(row):
+    rep = json.loads(row["target"])
+    return not rep["fire_zones"] and rep["smoke"]["present"]
 VAL_PER_SOURCE = 300  # 학습 중 손실 확인용. 점수는 training/evaluate.py로 따로 잼
 
 
@@ -28,7 +35,9 @@ if __name__ == "__main__":
     random.seed(0)
     train, val = [], []
     for s in SOURCES[cond]:
-        train += list(rows(s, "train")) * REPEAT[s]
+        t = list(rows(s, "train"))
+        t += [r for r in t if smoke_only(r)] * (SMOKE_ONLY_REPEAT.get(cond, 1) - 1)
+        train += t * REPEAT[s]
         v = list(rows(s, "val"))
         val += v[:: max(1, len(v) // VAL_PER_SOURCE)][:VAL_PER_SOURCE]
     random.shuffle(train)

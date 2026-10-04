@@ -6,9 +6,10 @@ export CUDA_VISIBLE_DEVICES=${GPU:-1}
 export VLLM_CACHE_ROOT=/data/work/vllm_cache_qwen7b
 export VLLM_USE_FLASHINFER_SAMPLER=0
 LORAS=""
-for c in public sim both; do
+for c in public public2 sim both; do
   [ -f /data/work/lora/${c}_7b/adapter_config.json ] && LORAS="$LORAS $c=/data/work/lora/${c}_7b"
 done
+LORAS="$LORAS $EXTRA_LORAS"  # 중간 저장본 비교용 (예: EXTRA_LORAS="public2_best=/data/work/lora/public2_7b/checkpoint-200")
 /data/miniconda3/envs/serve/bin/vllm serve Qwen/Qwen2.5-VL-7B-Instruct \
   --port 8003 --enforce-eager --max-model-len 8192 --gpu-memory-utilization 0.9 \
   --limit-mm-per-prompt '{"image": 4, "video": 0}' \
