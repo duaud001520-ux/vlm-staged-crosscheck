@@ -9,6 +9,8 @@ from openai import OpenAI
 MODELS = {
     "main": ("http://localhost:8000/v1", "Qwen/Qwen2.5-VL-32B-Instruct-AWQ"),
     "verifier": ("http://localhost:8001/v1", "google/gemma-3-27b-it"),
+    # 두 단계 구조의 저수준 거름 모델 (Qwen 7B, 조건 ① 2차 학습 400단계본)
+    "screen": ("http://localhost:8003/v1", "screen"),
     # 3조건 실험용 Qwen 7B (scripts/serve_qwen7b.sh). LoRA 이름으로 부르면 학습한 모델
     "qwen7b": ("http://localhost:8003/v1", "Qwen/Qwen2.5-VL-7B-Instruct"),
     "qwen7b_public": ("http://localhost:8003/v1", "public"),
