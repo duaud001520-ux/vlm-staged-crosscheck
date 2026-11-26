@@ -1,0 +1,11 @@
+[dry-run] 서빙 확인과 추론을 건너뛰고 저장된 결과를 요약합니다: samples/sample_result_reference.jsonl
+- neitherFireNorSmoke_UAV011500.jpg: 이상 없음 (선별 단계에서 종료)
+- bothFireAndSmoke_UAV007062.jpg: 상위 전달 [불꽃 top_left, left, center, bottom_right; 연기 top_left, top_right, center, right]
+    일치 항목: crown_fire, fire_present, smoke_present, spotting, view
+    사람 확인 필요: hidden_fire_suspected, severity, spread_direction, spread_speed
+    권고: ground_crew(2), more_recon(2)
+- bothFireAndSmoke_UAV007063.jpg: 상위 전달 [불꽃 top_right, center; 연기 top_right, center]
+    일치 항목: crown_fire, fire_present, hidden_fire_suspected, smoke_present, spotting, view
+    사람 확인 필요: exposure_road, severity, spread_direction, spread_speed
+    권고: ground_crew(2), more_recon(3)
+프레임 수: 3, 상위 전달: 2

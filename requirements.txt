@@ -1,0 +1,16 @@
+# 소스 코드의 import문 기준 외부 패키지 (버전은 개발 서버 설치 기준)
+
+# 판독 처리 (ground/)
+openai==3.13.0
+pillow==12.3.0
+numpy==2.3.5
+
+# 모델 서빙 (scripts/serve_*.sh에서 vllm 명령으로 실행)
+vllm==0.29.0
+
+# 학습 (training/train_lora.py)
+torch==2.13.0
+transformers==5.17.0
+peft==0.21.2
+# transformers의 Trainer가 내부에서 사용
+accelerate==1.15.0

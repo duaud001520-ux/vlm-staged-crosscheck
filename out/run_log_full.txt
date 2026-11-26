@@ -1,0 +1,8 @@
+[  0] bothFireAndSmoke_UAV007062.jpg           저수준 26.9s 의심 [불꽃 top_right, center, bottom_left, bottom_right; 연기 top_left, top_right, center, right] → 고수준 73.5s | 확인 필요 ['hidden_fire_suspected', 'severity', 'spread_direction', 'spread_speed'] | 권고 ground_crew(2), more_recon(2)
+[  1] bothFireAndSmoke_UAV007063.jpg           저수준 19.5s 의심 [불꽃 top_right, center; 연기 top_right, center] → 고수준 87.7s | 확인 필요 ['exposure_road', 'severity', 'spread_direction', 'spread_speed'] | 권고 ground_crew(2), more_recon(3)
+[  2] neitherFireNorSmoke_UAV011500.jpg        저수준 10.3s 이상 없음
+
+전체 3장 중 고수준으로 넘긴 사진 2장
+
+결과 파일: /data/work/sw_registration/out/sample_result.jsonl
+프레임 수: 3

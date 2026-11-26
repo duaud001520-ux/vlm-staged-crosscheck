@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+*.safetensors
+*.bin
+*.pt
+lora/
+hf_cache/
+.vscode/
+.idea/
