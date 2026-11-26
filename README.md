@@ -63,3 +63,7 @@ bash run.sh --dry-run
 ### Sample images
 
 The three images in `samples/` are unmodified images from FASDD_UAV (Wang et al., 2024, DOI 10.57760/sciencedb.j00104.00103), licensed under CC BY-SA 4.0.
+
+### License
+
+MIT. See `LICENSE`. The sample images follow their own license (see above).
